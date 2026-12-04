@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HMWK 9 — Poisson Processes & Quadratic Regression</title>
+    <!-- MathJax for rigorous mathematical formulas -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #111827;
+            --accent-color: #38bdf8;
+            --text-color: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --border-color: #1f2937;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --purple-color: #a855f7;
+            --highlight-bg: rgba(56, 189, 248, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.75;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 25px;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 32px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        h2 {
+            color: var(--accent-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            font-size: 1.45rem;
+            margin-top: 0;
+        }
+
+        h3 {
+            color: #7dd3fc;
+            font-size: 1.15rem;
+            margin-top: 26px;
+            margin-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+            font-size: 0.92rem;
+        }
+
+        th, td {
+            padding: 13px 14px;
+            text-align: left;
+            border: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+
+        th {
+            background-color: var(--highlight-bg);
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .formula-box {
+            background: rgba(3, 7, 18, 0.8);
+            border-left: 4px solid var(--accent-color);
+            padding: 16px 20px;
+            margin: 18px 0;
+            border-radius: 0 8px 8px 0;
+            overflow-x: auto;
+            font-size: 0.96rem;
+        }
+
+        .proof-box {
+            background: rgba(16, 185, 129, 0.06);
+            border-left: 4px solid var(--success-color);
+            padding: 18px 22px;
+            margin: 18px 0;
+            border-radius: 0 8px 8px 0;
+            overflow-x: auto;
+        }
+
+        .interactive-box {
+            background: #030712;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 22px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            margin-bottom: 16px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            min-width: 160px;
+        }
+
+        label {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        select, input[type="number"], textarea, .anim-btn {
+            background-color: #1e293b;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            outline: none;
+        }
+
+        textarea {
+            font-family: monospace;
+            width: 100%;
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .anim-btn {
+            background-color: var(--accent-color);
+            color: #030712;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .anim-btn.secondary {
+            background-color: #1e293b;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .anim-btn:hover { opacity: 0.9; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .stat-card {
+            background: #111827;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .stat-value {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-top: 6px;
+        }
+
+        .dual-canvas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        canvas {
+            background: #030712;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        ul { padding-left: 22px; }
+        li { margin-bottom: 10px; color: var(--text-secondary); }
+        li strong { color: var(--text-color); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="index.html" class="back-link">← Back to Portfolio Menu</a>
+
+    <header>
+        <h1>HMWK 9 — Poisson Processes & Quadratic Regression</h1>
+        <p style="color: var(--text-secondary);">Arrival & Interarrival Distributions, Analytical Proofs, Parabolic Least Squares & \(R^2\) vs. \(r^2\)</p>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- EXERCISE 1: POISSON PROCESS SIMULATION & PROOFS           -->
+    <!-- ========================================================= -->
+    <div class="card">
+        <h2>Exercise 1 — Poisson Process: Simulation, Distributions & Proofs</h2>
+        <p>A homogeneous <strong>Poisson process</strong> \(\{N(t), t \ge 0\}\) with rate \(\lambda > 0\) counts random events occurring continuously and independently over time such that \(N(0) = 0\), increments on disjoint intervals are independent, and for any \(t, s \ge 0\):</p>
+        <div class="formula-box">
+            $$P\big(N(t + s) - N(s) = k\big) = \frac{(\lambda t)^k e^{-\lambda t}}{k!}, \qquad k = 0, 1, 2, \dots$$
+        </div>
+
+        <h3>1.1 Theoretical Proofs for Interarrival & Arrival Times</h3>
+        <div class="proof-box">
+            <strong>Theorem 1 (Interarrival Times \(T_i \stackrel{\text{i.i.d.}}{\sim} \text{Exponential}(\lambda)\)):</strong><br>
+            Let \(T_1\) be the time of the first arrival, and \(T_i = S_i - S_{i-1}\) be the elapsed time between the \((i-1)\)-th and \(i\)-th arrivals (with \(S_0 = 0\)).
+            <ol style="margin-top:8px; padding-left:20px; color:var(--text-color);">
+                <li style="color:var(--text-color);">
+                    The event \(\{T_1 > t\}\) occurs if and only if zero arrivals occur in \([0, t]\), i.e., \(\{N(t) = 0\}\):
+                    $$P(T_1 > t) = P(N(t) = 0) = \frac{(\lambda t)^0 e^{-\lambda t}}{0!} = e^{-\lambda t}, \qquad t \ge 0$$
+                </li>
+                <li style="color:var(--text-color);">
+                    Hence, the CDF is \(F_{T_1}(t) = 1 - e^{-\lambda t}\) and differentiating yields the PDF \(f_{T_1}(t) = \lambda e^{-\lambda t}\) for \(t \ge 0\), proving \(T_1 \sim \text{Exponential}(\lambda)\) with \(\mathbb{E}[T_1] = \frac{1}{\lambda}\) and \(\text{Var}(T_1) = \frac{1}{\lambda^2}\).
+                </li>
+                <li style="color:var(--text-color);">
+                    For \(T_2\), conditioning on \(T_1 = s\) and using stationary, independent increments:
+                    $$P(T_2 > t \mid T_1 = s) = P\big(N(s + t) - N(s) = 0 \mid N(s) = 1\big) = P(N(t) = 0) = e^{-\lambda t}$$
+                    By induction, all interarrival times \(T_1, T_2, \dots\) are mutually independent and identically distributed \(\text{Exponential}(\lambda)\) random variables. \(\blacksquare\)
+                </li>
+            </ol>
+            <br>
+            <strong>Theorem 2 (\(k\)-th Arrival Time \(S_k = \sum_{i=1}^k T_i \sim \text{Gamma}(k, \lambda)\) / Erlang-\(k\)):</strong><br>
+            Let \(S_k = T_1 + T_2 + \dots + T_k\) denote the waiting time until the \(k\)-th arrival.
+            <ol style="margin-top:8px; padding-left:20px; color:var(--text-color);">
+                <li style="color:var(--text-color);">
+                    <strong>CDF Duality Argument:</strong> The \(k\)-th arrival occurs at or before time \(s\) if and only if at least \(k\) events occur in \([0, s]\):
+                    $$F_{S_k}(s) = P(S_k \le s) = P(N(s) \ge k) = 1 - \sum_{j=0}^{k-1} \frac{(\lambda s)^j e^{-\lambda s}}{j!}$$
+                </li>
+                <li style="color:var(--text-color);">
+                    <strong>Differentiation (Telescoping Sum):</strong> Differentiating \(F_{S_k}(s)\) with respect to \(s\):
+                    $$f_{S_k}(s) = \frac{d}{ds}F_{S_k}(s) = \lambda e^{-\lambda s} - \sum_{j=1}^{k-1} \left[\frac{\lambda^j j s^{j-1} e^{-\lambda s}}{j!} - \frac{\lambda^{j+1} s^j e^{-\lambda s}}{j!}\right] = \frac{\lambda^k s^{k-1} e^{-\lambda s}}{(k-1)!}, \qquad s > 0$$
+                </li>
+                <li style="color:var(--text-color);">
+                    <strong>MGF Verification:</strong> Since \(T_i\) are i.i.d. with \(M_{T_i}(u) = \frac{\lambda}{\lambda - u}\) (\(u < \lambda\)), the MGF of \(S_k\) is \(M_{S_k}(u) = \prod_{i=1}^k M_{T_i}(u) = \left(\frac{\lambda}{\lambda - u}\right)^k\), which uniquely identifies \(\text{Gamma}(k, \lambda)\) with \(\mathbb{E}[S_k] = \frac{k}{\lambda}\) and \(\text{Var}(S_k) = \frac{k}{\lambda^2}\). \(\blacksquare\)
+                </li>
+            </ol>
+        </div>
+
+        <h3>1.2 Interactive Poisson Process Monte Carlo Simulator</h3>
+        <p>We generate \(M\) independent realizations of a Poisson process using inverse transform sampling \(T_i = -\frac{1}{\lambda}\ln(1 - U_i)\), \(U_i \sim \text{Uniform}(0,1)\), and compare empirical histograms against exact theoretical PDFs.</p>
+
+        <div class="interactive-box">
+            <div class="controls">
+                <div class="control-group">
+                    <label for="poissonLambda">Arrival Rate (\(\lambda\)):</label>
+                    <input type="number" id="poissonLambda" value="2.5" min="0.5" max="10" step="0.5">
+                </div>
+                <div class="control-group">
+                    <label for="arrivalK">Target \(k\)-th Arrival (\(S_k\)):</label>
+                    <select id="arrivalK">
+                        <option value="2">k = 2 (2nd Arrival)</option>
+                        <option value="4" selected>k = 4 (4th Arrival)</option>
+                        <option value="6">k = 6 (6th Arrival)</option>
+                        <option value="10">k = 10 (10th Arrival)</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="simTrials">Monte Carlo Runs (\(M\)):</label>
+                    <select id="simTrials">
+                        <option value="2000">2,000 runs</option>
+                        <option value="10000" selected>10,000 runs</option>
+                        <option value="30000">30,000 runs</option>
+                    </select>
+                </div>
+                <button class="anim-btn" onclick="simulatePoisson()">Simulate Process ⚡</button>
+            </div>
+
+            <div class="stats-grid" id="poissonStatsGrid"></div>
+
+            <div class="dual-canvas">
+                <div>
+                    <canvas id="interarrivalCanvas" width="460" height="290"></canvas>
+                    <div class="legend">
+                        <div class="legend-item"><span class="dot" style="background:#38bdf8;"></span> Empirical Interarrival \(T_i\)</div>
+                        <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span> Theoretical \(\text{Exp}(\lambda)\) PDF</div>
+                    </div>
+                </div>
+                <div>
+                    <canvas id="arrivalCanvas" width="460" height="290"></canvas>
+                    <div class="legend">
+                        <div class="legend-item"><span class="dot" style="background:#a855f7;"></span> Empirical \(k\)-th Arrival \(S_k\)</div>
+                        <div class="legend-item"><span class="dot" style="background:#10b981;"></span> Theoretical \(\text{Gamma}(k, \lambda)\) PDF</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- EXERCISE 2: PARABOLIC REGRESSION & R^2 VS r^2             -->
+    <!-- ========================================================= -->
+    <div class="card">
+        <h2>Exercise 2 — Quadratic (Parabolic) Regression & \(R^2\) vs. \(r^2\)</h2>
+        <p>To capture curvature in bivariate data \((x_i, y_i)_{i=1}^n\), we fit a second-degree polynomial (parabola) \(\hat{y}_i = a + b x_i + c x_i^2\) by minimizing the Residual Sum of Squares:</p>
+        <div class="formula-box">
+            $$S(a, b, c) = \sum_{i=1}^{n} \left(y_i - a - b x_i - c x_i^2\right)^2$$
+        </div>
+        <p>Setting partial derivatives \(\frac{\partial S}{\partial a} = 0\), \(\frac{\partial S}{\partial b} = 0\), and \(\frac{\partial S}{\partial c} = 0\) yields the \(3 \times 3\) linear system of normal equations:</p>
+        <div class="formula-box">
+            $$\begin{pmatrix}
+            n & \sum x_i & \sum x_i^2 \\
+            \sum x_i & \sum x_i^2 & \sum x_i^3 \\
+            \sum x_i^2 & \sum x_i^3 & \sum x_i^4
+            \end{pmatrix}
+            \begin{pmatrix} a \\ b \\ c \end{pmatrix}
+            =
+            \begin{pmatrix} \sum y_i \\ \sum x_i y_i \\ \sum x_i^2 y_i \end{pmatrix}$$
+        </div>
+
+        <h3>2.1 Coefficient of Determination (\(R^2\)) vs. Squared Pearson Correlation (\(r_{XY}^2\))</h3>
+        <p>For any least-squares model containing an intercept term, total variation decomposes cleanly as \(\text{SST} = \text{SSR} + \text{SSE}\), where \(\text{SST} = \sum (y_i - \bar{y})^2\), \(\text{SSR} = \sum (\hat{y}_i - \bar{y})^2\), and \(\text{SSE} = \sum (y_i - \hat{y}_i)^2\). The <strong>coefficient of determination</strong> is defined as:</p>
+        <div class="formula-box">
+            $$R^2 = 1 - \frac{\text{SSE}}{\text{SST}} = \frac{\text{SSR}}{\text{SST}} = \text{Corr}(Y, \hat{Y})^2 \in [0, 1]$$
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Property / Aspect</th>
+                    <th>Simple Linear Regression (\(\hat{y} = a + bx\))</th>
+                    <th>Quadratic Regression (\(\hat{y} = a + bx + cx^2\))</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Relationship between \(R^2\) and \(r_{XY}^2\)</strong></td>
+                    <td><strong>Always identical:</strong> \(R^2_{\text{lin}} = r_{XY}^2\).</td>
+                    <td><strong>Generally unequal:</strong> \(R^2_{\text{quad}} = r_{Y\hat{Y}}^2 \ge r_{XY}^2\).</td>
+                </tr>
+                <tr>
+                    <td><strong>Nature of Association Measured</strong></td>
+                    <td>Measures strictly <em>monotonic linear</em> association between \(X\) and \(Y\).</td>
+                    <td>Measures total variance explained by both linear (\(x\)) and quadratic (\(x^2\)) terms combined.</td>
+                </tr>
+                <tr>
+                    <td><strong>Extreme Case: Symmetric Parabola</strong><br>(e.g., \(y = x^2\) on \([-3, 3]\))</td>
+                    <td>\(r_{XY} = 0 \implies R^2_{\text{lin}} = 0\) (completely misses the relationship).</td>
+                    <td>\(r_{XY} = 0\), yet <strong>\(R^2_{\text{quad}} = 1.0000\)</strong> (perfect fit!).</td>
+                </tr>
+                <tr>
+                    <td><strong>Nested Model Property</strong></td>
+                    <td>Baseline linear subspace \(\text{span}\{1, x\}\).</td>
+                    <td>Enlarges feature space to \(\text{span}\{1, x, x^2\}\), guaranteeing \(R^2_{\text{quad}} \ge R^2_{\text{lin}}\).</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>2.2 Exact Conditions Under Which \(R^2_{\text{quad}} = r_{XY}^2\)</h3>
+        <p>Because the linear model is nested inside the quadratic model, we have \(R^2_{\text{quad}} - R^2_{\text{lin}} = \frac{\text{SSE}_{\text{lin}} - \text{SSE}_{\text{quad}}}{\text{SST}} \ge 0\). Consequently, <strong>\(R^2_{\text{quad}} = r_{XY}^2\) holds if and only if adding the quadratic term \(x^2\) produces zero reduction in residual sum of squares</strong>, which occurs if and only if:</p>
+        <div class="formula-box">
+            $$\hat{c} = 0 \iff \text{Cov}\big(X^2_{\perp X},\; Y_{\perp X}\big) = 0$$
+        </div>
+        <ul>
+            <li><strong>1. Purely Linear Data (\(\hat{c} = 0\)):</strong> The sample points lie along a straight line (or exhibit zero quadratic curvature in the OLS normal equations), so the fitted parabola degenerates into the linear line \(\hat{y} = a + bx\).</li>
+            <li><strong>2. Orthogonality of \(X^2\) to Linear Residuals:</strong> After projecting out the linear trend \(\{1, x\}\), the residualized quadratic vector \(x_i^2 - \widehat{(x_i^2)}_{\text{lin}}\) is orthogonal to the linear residuals \(y_i - \hat{y}_{i,\text{lin}}\).</li>
+            <li><strong>3. Degenerate Collinearity:</strong> \(X\) takes at most two distinct values, making \(\{1, x, x^2\}\) linearly dependent so the quadratic term adds no independent degree of freedom.</li>
+        </ul>
+
+        <!-- Interactive Quadratic Regression Playground -->
+        <div class="interactive-box">
+            <h3>Interactive Parabolic vs. Linear Regression Lab</h3>
+            <div class="controls">
+                <button class="anim-btn" onclick="runQuadraticLab()">Fit Parabola & Compare \(R^2\) 📈</button>
+                <button class="anim-btn secondary" onclick="loadQuadPreset('parabola')">Preset 1: Symmetric Parabola (\(r \approx 0, R^2 \approx 1\))</button>
+                <button class="anim-btn secondary" onclick="loadQuadPreset('curved')">Preset 2: Curved Growth</button>
+                <button class="anim-btn secondary" onclick="loadQuadPreset('linear')">Preset 3: Purely Linear (\(c \approx 0, R^2 \approx r^2\))</button>
+            </div>
+
+            <div class="control-group">
+                <label for="quadDataInput">Bivariate Dataset <code>x, y</code> (one pair per line):</label>
+                <textarea id="quadDataInput">-3, 9.1
+-2, 3.9
+-1, 1.1
+0, 0.0
+1, 0.9
+2, 4.1
+3, 8.9</textarea>
+            </div>
+
+            <div class="stats-grid" id="quadStatsGrid"></div>
+            <div class="formula-box" id="quadEquationsBox"></div>
+
+            <canvas id="quadCanvas" width="900" height="360"></canvas>
+            <div class="legend">
+                <div class="legend-item"><span class="dot" style="background:#f3f4f6;"></span> Observed Data \((x_i, y_i)\)</div>
+                <div class="legend-item"><span class="dot" style="background:#10b981;"></span> Quadratic Fit \(\hat{y} = a + bx + cx^2\)</div>
+                <div class="legend-item"><span class="dot" style="background:#38bdf8;"></span> Linear Fit \(\hat{y} = a_{\text{lin}} + b_{\text{lin}}x\)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // =========================================================
+    // EXERCISE 1: POISSON PROCESS MONTE CARLO SIMULATION
+    // =========================================================
+    function factorial(n) {
+        let res = 1;
+        for (let i = 2; i <= n; i++) res *= i;
+        return res;
+    }
+
+    function simulatePoisson() {
+        const lambda = Math.max(0.1, parseFloat(document.getElementById('poissonLambda').value) || 2.5);
+        const kTarget = parseInt(document.getElementById('arrivalK').value) || 4;
+        const M = parseInt(document.getElementById('simTrials').value) || 10000;
+
+        const interarrivals = new Float64Array(M);
+        const arrivalsK = new Float64Array(M);
+
+        let sumT = 0, sumT2 = 0;
+        let sumS = 0, sumS2 = 0;
+
+        for (let m = 0; m < M; m++) {
+            let s = 0;
+            for (let i = 1; i <= kTarget; i++) {
+                // Inverse transform sampling for Exponential(lambda)
+                const u = 1.0 - Math.random();
+                const t = -Math.log(u) / lambda;
+                if (i === 1) {
+                    interarrivals[m] = t;
+                    sumT += t;
+                    sumT2 += t * t;
+                }
+                s += t;
+            }
+            arrivalsK[m] = s;
+            sumS += s;
+            sumS2 += s * s;
+        }
+
+        const empMeanT = sumT / M;
+        const empVarT = (sumT2 / M) - empMeanT * empMeanT;
+        const theoMeanT = 1 / lambda;
+        const theoVarT = 1 / (lambda * lambda);
+
+        const empMeanS = sumS / M;
+        const empVarS = (sumS2 / M) - empMeanS * empMeanS;
+        const theoMeanS = kTarget / lambda;
+        const theoVarS = kTarget / (lambda * lambda);
+
+        document.getElementById('poissonStatsGrid').innerHTML = `
+            <div class="stat-card">
+                <div class="stat-label">Interarrival Mean \(\mathbb{E}[T_1]\)</div>
+                <div class="stat-value" style="color:#38bdf8;">${empMeanT.toFixed(4)}</div>
+                <div style="font-size:0.8rem; color:var(--text-secondary);">Theo: ${theoMeanT.toFixed(4)} (1/\(\lambda\))</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Interarrival Var \(\text{Var}(T_1)\)</div>
+                <div class="stat-value" style="color:#38bdf8;">${empVarT.toFixed(4)}</div>
+                <div style="font-size:0.8rem; color:var(--text-secondary);">Theo: ${theoVarT.toFixed(4)} (1/\(\lambda^2\))</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">\(k\)-th Arrival Mean \(\mathbb{E}[S_${kTarget}]\)</div>
+                <div class="stat-value" style="color:#a855f7;">${empMeanS.toFixed(4)}</div>
+                <div style="font-size:0.8rem; color:var(--text-secondary);">Theo: ${theoMeanS.toFixed(4)} (k/\(\lambda\))</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">\(k\)-th Arrival Var \(\text{Var}(S_${kTarget})\)</div>
+                <div class="stat-value" style="color:#a855f7;">${empVarS.toFixed(4)}</div>
+                <div style="font-size:0.8rem; color:var(--text-secondary);">Theo: ${theoVarS.toFixed(4)} (k/\(\lambda^2\))</div>
+            </div>
+        `;
+
+        // Draw Interarrival Histogram vs Exp(lambda)
+        const maxT = Math.max(4.5 / lambda, ...interarrivals.slice(0, 500));
+        drawHistogramWithPDF(
+            'interarrivalCanvas',
+            interarrivals,
+            0,
+            maxT,
+            28,
+            '#38bdf8',
+            '#f59e0b',
+            t => lambda * Math.exp(-lambda * t),
+            `Interarrival Time T ~ Exp(λ = ${lambda})`
+        );
+
+        // Draw k-th Arrival Histogram vs Gamma(k, lambda)
+        const factKMinus1 = factorial(kTarget - 1);
+        const maxS = (kTarget + 4 * Math.sqrt(kTarget)) / lambda;
+        drawHistogramWithPDF(
+            'arrivalCanvas',
+            arrivalsK,
+            0,
+            maxS,
+            28,
+            '#a855f7',
+            '#10b981',
+            s => s <= 0 ? 0 : (Math.pow(lambda, kTarget) * Math.pow(s, kTarget - 1) * Math.exp(-lambda * s)) / factKMinus1,
+            `${kTarget}-th Arrival S_${kTarget} ~ Gamma(${kTarget}, ${lambda})`
+        );
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+            MathJax.typesetPromise();
+        }
+    }
+
+    function drawHistogramWithPDF(canvasId, data, minX, maxX, numBins, barColor, curveColor, pdfFn, title) {
+        const canvas = document.getElementById(canvasId);
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        const padL = 45, padR = 20, padT = 32, padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        ctx.clearRect(0, 0, W, H);
+
+        const binWidth = (maxX - minX) / numBins;
+        const counts = new Array(numBins).fill(0);
+        for (let i = 0; i < data.length; i++) {
+            const idx = Math.floor((data[i] - minX) / binWidth);
+            if (idx >= 0 && idx < numBins) counts[idx]++;
+        }
+
+        const densities = counts.map(c => c / (data.length * binWidth));
+        let maxDensity = Math.max(...densities, 0.01);
+
+        // Sample PDF curve
+        const pdfPts = [];
+        const N_CURVE = 160;
+        for (let i = 0; i <= N_CURVE; i++) {
+            const x = minX + (i / N_CURVE) * (maxX - minX);
+            const y = pdfFn(x);
+            pdfPts.push({ x, y });
+            if (isFinite(y) && y > maxDensity) maxDensity = y;
+        }
+
+        // Axes & Title
+        ctx.strokeStyle = '#1f2937';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(padL, H - padB);
+        ctx.lineTo(W - padR, H - padB);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f3f4f6';
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillText(title, padL, 18);
+
+        // Bars
+        ctx.fillStyle = barColor + '55';
+        ctx.strokeStyle = barColor;
+        ctx.lineWidth = 1;
+        for (let b = 0; b < numBins; b++) {
+            const bx = padL + (b / numBins) * plotW;
+            const bw = plotW / numBins - 1;
+            const bh = (densities[b] / (maxDensity * 1.1)) * plotH;
+            const by = (H - padB) - bh;
+            ctx.fillRect(bx, by, bw, bh);
+            ctx.strokeRect(bx, by, bw, bh);
+        }
+
+        // Theoretical PDF Curve
+        ctx.strokeStyle = curveColor;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        pdfPts.forEach((pt, idx) => {
+            const px = padL + ((pt.x - minX) / (maxX - minX)) * plotW;
+            const py = (H - padB) - (pt.y / (maxDensity * 1.1)) * plotH;
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        // X ticks
+        ctx.fillStyle = '#9ca3af';
+        ctx.font = '11px Inter, sans-serif';
+        for (let t = 0; t <= 4; t++) {
+            const val = minX + (t / 4) * (maxX - minX);
+            const px = padL + (t / 4) * plotW;
+            ctx.fillText(val.toFixed(1), px - 10, H - 14);
+        }
+    }
+
+    // =========================================================
+    // EXERCISE 2: QUADRATIC REGRESSION & R^2 VS r^2
+    // =========================================================
+    const quadPresets = {
+        parabola: "-3, 9.1\n-2, 3.9\n-1, 1.1\n0, 0.0\n1, 0.9\n2, 4.1\n3, 8.9",
+        curved: "0, 1.2\n1, 2.1\n2, 4.8\n3, 9.5\n4, 16.2\n5, 24.8\n6, 35.5",
+        linear: "1, 2.0\n2, 4.0\n3, 6.0\n4, 8.0\n5, 10.0\n6, 12.0\n7, 14.0"
+    };
+
+    function loadQuadPreset(key) {
+        document.getElementById('quadDataInput').value = quadPresets[key];
+        runQuadraticLab();
+    }
+
+    // Solve 3x3 linear system Ax = b via Gaussian elimination with partial pivoting
+    function solve3x3(A, b) {
+        const M = A.map((row, i) => [...row, b[i]]);
+        for (let col = 0; col < 3; col++) {
+            let pivot = col;
+            for (let row = col + 1; row < 3; row++) {
+                if (Math.abs(M[row][col]) > Math.abs(M[pivot][col])) pivot = row;
+            }
+            [M[col], M[pivot]] = [M[pivot], M[col]];
+            if (Math.abs(M[col][col]) < 1e-12) return [0, 0, 0];
+
+            for (let row = col + 1; row < 3; row++) {
+                const factor = M[row][col] / M[col][col];
+                for (let k = col; k <= 3; k++) M[row][k] -= factor * M[col][k];
+            }
+        }
+        const x = [0, 0, 0];
+        for (let i = 2; i >= 0; i--) {
+            let sum = M[i][3];
+            for (let j = i + 1; j < 3; j++) sum -= M[i][j] * x[j];
+            x[i] = sum / M[i][i];
+        }
+        return x;
+    }
+
+    function runQuadraticLab() {
+        const lines = document.getElementById('quadDataInput').value.trim().split(/\r?\n/);
+        const pts = [];
+        for (const line of lines) {
+            const parts = line.split(/[,;\s\t]+/).map(Number).filter(v => !Number.isNaN(v));
+            if (parts.length >= 2) pts.push({ x: parts[0], y: parts[1] });
+        }
+        if (pts.length < 3) return;
+
+        const n = pts.length;
+        let sx = 0, sx2 = 0, sx3 = 0, sx4 = 0;
+        let sy = 0, sxy = 0, sx2y = 0;
+
+        for (const p of pts) {
+            const x2 = p.x * p.x;
+            sx += p.x;
+            sx2 += x2;
+            sx3 += x2 * p.x;
+            sx4 += x2 * x2;
+            sy += p.y;
+            sxy += p.x * p.y;
+            sx2y += x2 * p.y;
+        }
+
+        // Quadratic fit: y = a + b*x + c*x^2
+        const [a, b, c] = solve3x3(
+            [
+                [n, sx, sx2],
+                [sx, sx2, sx3],
+                [sx2, sx3, sx4]
+            ],
+            [sy, sxy, sx2y]
+        );
+
+        // Linear fit & Pearson r
+        const meanX = sx / n;
+        const meanY = sy / n;
+        let sxx = 0, syy = 0, sxyCentered = 0;
+        for (const p of pts) {
+            sxx += (p.x - meanX) ** 2;
+            syy += (p.y - meanY) ** 2;
+            sxyCentered += (p.x - meanX) * (p.y - meanY);
+        }
+
+        const bLin = sxx > 0 ? sxyCentered / sxx : 0;
+        const aLin = meanY - bLin * meanX;
+        const r = (sxx > 0 && syy > 0) ? sxyCentered / Math.sqrt(sxx * syy) : 0;
+        const rSquared = r * r;
+
+        // Compute SST, SSE_quad, R2_quad
+        let sst = 0, sseQuad = 0;
+        for (const p of pts) {
+            const yHatQuad = a + b * p.x + c * p.x * p.x;
+            sst += (p.y - meanY) ** 2;
+            sseQuad += (p.y - yHatQuad) ** 2;
+        }
+        const r2Quad = sst > 0 ? Math.max(0, 1 - sseQuad / sst) : 1;
+        const diffR2 = Math.abs(r2Quad - rSquared);
+
+        document.getElementById('quadStatsGrid').innerHTML = `
+            <div class="stat-card">
+                <div class="stat-label">Quadratic \(R^2_{\text{quad}}\)</div>
+                <div class="stat-value" style="color:#10b981;">${r2Quad.toFixed(6)}</div>
+                <div style="font-size:0.8rem; color:var(--text-secondary);">Explained Variance (Parabola)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Squared Pearson \(r_{XY}^2\)</div>
+                <div class="stat-value" style="color:#38bdf8;">${rSquared.toFixed(6)}</div>
+                <div style="font-size:0.8rem; color:var(--text-secondary);">Pearson r = ${r.toFixed(4)}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Gain \(R^2_{\text{quad}} - r_{XY}^2\)</div>
+                <div class="stat-value" style="color:#f59e0b;">+${diffR2.toFixed(6)}</div>
+                <div style="font-size:0.8rem; color:var(--text-secondary);">Curvature Contribution</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Curvature Coeff (\(c\))</div>
+                <div class="stat-value">${c.toFixed(5)}</div>
+                <div style="font-size:0.8rem; color:var(--text-secondary);">${Math.abs(c) < 1e-4 ? 'c ≈ 0 ⇒ R² ≈ r²' : 'c ≠ 0 ⇒ R² > r²'}</div>
+            </div>
+        `;
+
+        const signB = b >= 0 ? '+' : '-';
+        const signC = c >= 0 ? '+' : '-';
+        const signBLin = bLin >= 0 ? '+' : '-';
+
+        document.getElementById('quadEquationsBox').innerHTML = `
+            <strong>Fitted Models &amp; Diagnostic Comparison:</strong><br>
+            • <strong>Parabola (Quadratic OLS):</strong> &nbsp;<code>&ycirc; = ${a.toFixed(4)} ${signB} ${Math.abs(b).toFixed(4)}x ${signC} ${Math.abs(c).toFixed(4)}x²</code> &nbsp;(<strong>R² = ${r2Quad.toFixed(4)}</strong>)<br>
+            • <strong>Straight Line (Linear OLS):</strong> &nbsp;<code>&ycirc;<sub>lin</sub> = ${aLin.toFixed(4)} ${signBLin} ${Math.abs(bLin).toFixed(4)}x</code> &nbsp;(<strong>r² = ${rSquared.toFixed(4)}</strong>)<br>
+            • <strong>Condition Check:</strong> ${Math.abs(c) < 1e-4
+                ? '<span style="color:#10b981;">Since c &approx; 0, the quadratic term vanishes and R² coincides with r².</span>'
+                : '<span style="color:#f59e0b;">Since c &ne; 0, the parabola captures non-linear curvature missed by Pearson r, yielding R² &gt; r².</span>'}
+        `;
+
+        drawQuadraticCanvas(pts, a, b, c, aLin, bLin);
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+            MathJax.typesetPromise();
+        }
+    }
+
+    function drawQuadraticCanvas(pts, a, b, c, aLin, bLin) {
+        const canvas = document.getElementById('quadCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        const padL = 55, padR = 30, padT = 25, padB = 40;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        ctx.clearRect(0, 0, W, H);
+
+        let minX = Math.min(...pts.map(p => p.x));
+        let maxX = Math.max(...pts.map(p => p.x));
+        const spanX = (maxX - minX) || 1;
+        minX -= spanX * 0.12;
+        maxX += spanX * 0.12;
+
+        // Sample curves to include their min/max in Y bounds
+        const curveVals = [];
+        const N_SAMPLE = 120;
+        for (let i = 0; i <= N_SAMPLE; i++) {
+            const x = minX + (i / N_SAMPLE) * (maxX - minX);
+            curveVals.push(a + b * x + c * x * x);
+            curveVals.push(aLin + bLin * x);
+        }
+
+        let minY = Math.min(...pts.map(p => p.y), ...curveVals);
+        let maxY = Math.max(...pts.map(p => p.y), ...curveVals);
+        const spanY = (maxY - minY) || 1;
+        minY -= spanY * 0.12;
+        maxY += spanY * 0.12;
+
+        const toCanvasX = x => padL + ((x - minX) / (maxX - minX)) * plotW;
+        const toCanvasY = y => (H - padB) - ((y - minY) / (maxY - minY)) * plotH;
+
+        // Grid
+        ctx.strokeStyle = '#1f2937';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 5; i++) {
+            const gx = padL + (i / 5) * plotW;
+            const gy = padT + (i / 5) * plotH;
+            ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, H - padB); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+
+            ctx.fillStyle = '#9ca3af';
+            ctx.font = '11px Inter, sans-serif';
+            ctx.fillText((minX + (i / 5) * (maxX - minX)).toFixed(1), gx - 12, H - 18);
+            ctx.fillText((maxY - (i / 5) * (maxY - minY)).toFixed(1), 12, gy + 4);
+        }
+
+        // Linear fit line
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(toCanvasX(minX), toCanvasY(aLin + bLin * minX));
+        ctx.lineTo(toCanvasX(maxX), toCanvasY(aLin + bLin * maxX));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Quadratic parabola curve
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= N_SAMPLE; i++) {
+            const x = minX + (i / N_SAMPLE) * (maxX - minX);
+            const y = a + b * x + c * x * x;
+            const px = toCanvasX(x);
+            const py = toCanvasY(y);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Scatter points
+        for (const p of pts) {
+            ctx.fillStyle = '#f3f4f6';
+            ctx.beginPath();
+            ctx.arc(toCanvasX(p.x), toCanvasY(p.y), 5.5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    window.onload = () => {
+        simulatePoisson();
+        runQuadraticLab();
+    };
+</script>
+
+</body>
+</html>
