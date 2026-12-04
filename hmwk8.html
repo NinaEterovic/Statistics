@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HMWK 8 — Correlation, Linear Regression & Independence</title>
+    <!-- MathJax for mathematical formulas -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #111827;
+            --accent-color: #38bdf8;
+            --text-color: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --border-color: #1f2937;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --purple-color: #a855f7;
+            --highlight-bg: rgba(56, 189, 248, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.75;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 25px;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 32px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        h2 {
+            color: var(--accent-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            font-size: 1.45rem;
+            margin-top: 0;
+        }
+
+        h3 {
+            color: #7dd3fc;
+            font-size: 1.15rem;
+            margin-top: 26px;
+            margin-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+            font-size: 0.92rem;
+        }
+
+        th, td {
+            padding: 13px 14px;
+            text-align: left;
+            border: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+
+        th {
+            background-color: var(--highlight-bg);
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .formula-box {
+            background: rgba(3, 7, 18, 0.8);
+            border-left: 4px solid var(--accent-color);
+            padding: 16px 20px;
+            margin: 18px 0;
+            border-radius: 0 8px 8px 0;
+            overflow-x: auto;
+            font-size: 0.96rem;
+        }
+
+        .proof-box {
+            background: rgba(16, 185, 129, 0.06);
+            border-left: 4px solid var(--success-color);
+            padding: 18px 22px;
+            margin: 18px 0;
+            border-radius: 0 8px 8px 0;
+            overflow-x: auto;
+        }
+
+        .interactive-box {
+            background: #030712;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 22px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            margin-bottom: 16px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        label {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        textarea, .anim-btn {
+            background-color: #1e293b;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            outline: none;
+        }
+
+        textarea {
+            font-family: monospace;
+            width: 100%;
+            min-height: 125px;
+            resize: vertical;
+        }
+
+        .anim-btn {
+            background-color: var(--accent-color);
+            color: #030712;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .anim-btn.secondary {
+            background-color: #1e293b;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .anim-btn:hover { opacity: 0.9; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .stat-card {
+            background: #111827;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-top: 6px;
+        }
+
+        canvas {
+            background: #030712;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            width: 100%;
+            height: auto;
+            display: block;
+            margin-top: 18px;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        ul { padding-left: 22px; }
+        li { margin-bottom: 10px; color: var(--text-secondary); }
+        li strong { color: var(--text-color); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="index.html" class="back-link">← Back to Portfolio Menu</a>
+
+    <header>
+        <h1>HMWK 8 — Correlation, Linear Regression & Independence</h1>
+        <p style="color: var(--text-secondary);">Least Squares Derivation, Dual Regression Lines, Geometric Mean Verification & Proof of Uncorrelation</p>
+    </header>
+
+    <!-- Section 1: Correlation, Regression & Least Squares Derivation -->
+    <div class="card">
+        <h2>1. Correlation, Relationship with Regression & Least Squares Derivation</h2>
+        <p>The <strong>Pearson correlation coefficient (\(r\))</strong> measures the strength and direction of the linear relationship between two variables \(X\) and \(Y\). It normalizes covariance by the product of standard deviations:</p>
+        <div class="formula-box">
+            $$r = \frac{\text{Cov}(X, Y)}{\sigma_X \sigma_Y} = \frac{\sum_{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n} (x_i - \bar{x})^2 \cdot \sum_{i=1}^{n} (y_i - \bar{y})^2}}, \qquad r \in [-1, 1]$$
+        </div>
+        <p>While correlation \(r\) is symmetric and invariant to linear rescaling of \(X\) and \(Y\), <strong>simple linear regression</strong> is asymmetric: it models one variable as a linear function of the other and depends on which axis of residuals is minimized. Connecting the two gives the slope of \(Y\) on \(X\):</p>
+        <div class="formula-box">
+            $$b_{YX} = r \cdot \frac{s_Y}{s_X} = \frac{\text{Cov}(X, Y)}{s_X^2}$$
+        </div>
+
+        <h3>1.1 Solving the Least Squares Problem for \(a\) and \(b\)</h3>
+        <p>For the linear model \(\hat{y}_i = a + b x_i\), the Ordinary Least Squares (OLS) method minimizes the Residual Sum of Squares (RSS):</p>
+        <div class="formula-box">
+            $$S(a, b) = \sum_{i=1}^{n} \left(y_i - a - b x_i\right)^2$$
+        </div>
+        <p>Setting the first partial derivatives to zero yields the normal equations:</p>
+        <div class="formula-box">
+            $$\frac{\partial S}{\partial a} = -2\sum_{i=1}^{n}(y_i - a - b x_i) = 0 \implies n a + b\sum_{i=1}^{n} x_i = \sum_{i=1}^{n} y_i \implies a = \bar{y} - b\bar{x}$$
+            <br>
+            $$\frac{\partial S}{\partial b} = -2\sum_{i=1}^{n} x_i(y_i - a - b x_i) = 0$$
+        </div>
+        <p>Substituting \(a = \bar{y} - b\bar{x}\) into the second equation and using \(\sum_{i=1}^{n}(x_i - \bar{x})\bar{y} = 0\) and \(\sum_{i=1}^{n}(x_i - \bar{x})(x_i - \bar{x}) = \sum_{i=1}^{n}(x_i - \bar{x})^2\):</p>
+        <div class="formula-box">
+            $$\sum_{i=1}^{n}(x_i - \bar{x})\Big[(y_i - \bar{y}) - b(x_i - \bar{x})\Big] = 0 \implies b = \frac{\sum_{i=1}^{n}(x_i - \bar{x})(y_i - \bar{y})}{\sum_{i=1}^{n}(x_i - \bar{x})^2}, \qquad a = \bar{y} - b\bar{x}$$
+        </div>
+    </div>
+
+    <!-- Section 2: Interactive Dual Regression & Geometric Mean Verification -->
+    <div class="card">
+        <h2>2. Dual Regression Lines & Geometric Mean Verification</h2>
+        <p>Given any bivariate dataset \((x_i, y_i)\), there are <strong>two</strong> ordinary least squares regression lines:</p>
+        <ul>
+            <li><strong>Regression of \(Y\) on \(X\):</strong> \(\hat{y} = a_{YX} + b_{YX} x\), minimizing vertical squared residuals \(\sum (y_i - \hat{y}_i)^2\), where \(b_{YX} = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2}\) and \(a_{YX} = \bar{y} - b_{YX}\bar{x}\).</li>
+            <li><strong>Regression of \(X\) on \(Y\):</strong> \(\hat{x} = a_{XY} + b_{XY} y\), minimizing horizontal squared residuals \(\sum (x_i - \hat{x}_i)^2\), where \(b_{XY} = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (y_i - \bar{y})^2}\) and \(a_{XY} = \bar{x} - b_{XY}\bar{y}\).</li>
+        </ul>
+        <p>Multiplying the two slopes gives \(b_{YX} \cdot b_{XY} = r^2\). Taking the square root with the sign of correlation verifies that \(r\) equals the <strong>geometric mean</strong> of the two regression slopes:</p>
+        <div class="formula-box">
+            $$r = \operatorname{sign}(b_{YX})\sqrt{b_{YX} \cdot b_{XY}}$$
+        </div>
+
+        <div class="interactive-box">
+            <div class="controls">
+                <button class="anim-btn" onclick="computeRegression()">Compute Lines & Verify \(r\) 📐</button>
+                <button class="anim-btn secondary" onclick="loadPreset('pos')">Load Positive Preset</button>
+                <button class="anim-btn secondary" onclick="loadPreset('neg')">Load Negative Preset</button>
+                <button class="anim-btn secondary" onclick="loadPreset('weak')">Load Weak / Scattered Preset</button>
+            </div>
+
+            <div class="control-group">
+                <label for="dataInput">Bivariate Observations <code>x, y</code> (one pair per line):</label>
+                <textarea id="dataInput">1, 2.2
+2, 3.8
+3, 6.1
+4, 7.9
+5, 10.2
+6, 11.8
+7, 14.1</textarea>
+            </div>
+
+            <div class="stats-grid" id="regStatsGrid"></div>
+            <div class="formula-box" id="regEquationsBox"></div>
+
+            <canvas id="regCanvas" width="900" height="360"></canvas>
+            <div class="legend">
+                <div class="legend-item"><span class="dot" style="background:#f3f4f6;"></span> Data Points \((x_i, y_i)\)</div>
+                <div class="legend-item"><span class="dot" style="background:#38bdf8;"></span> Line 1: \(Y\) on \(X\) (\(\hat{y} = a_{YX} + b_{YX}x\))</div>
+                <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span> Line 2: \(X\) on \(Y\) (\(\hat{x} = a_{XY} + b_{XY}y \iff y = \frac{\hat{x} - a_{XY}}{b_{XY}}\))</div>
+                <div class="legend-item"><span class="dot" style="background:#10b981;"></span> Centroid \((\bar{x}, \bar{y})\)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 3: Proof that Independence Implies Uncorrelation -->
+    <div class="card">
+        <h2>3. Proof: Statistical Independence Implies Uncorrelation</h2>
+        <p><strong>Theorem:</strong> If two random variables \(X\) and \(Y\) (with finite second moments) are statistically independent, then they are uncorrelated, meaning \(\text{Cov}(X, Y) = 0\) and Pearson's correlation \(r = 0\).</p>
+
+        <div class="proof-box">
+            <strong>Proof (Continuous Case — Discrete Case Follows Identically via Summations):</strong>
+            <ol style="margin-top:10px; padding-left:20px; color:var(--text-color);">
+                <li style="color:var(--text-color);">
+                    By definition of covariance and linearity of expectation:
+                    $$\text{Cov}(X, Y) = \mathbb{E}\big[(X - \mathbb{E}[X])(Y - \mathbb{E}[Y])\big] = \mathbb{E}[XY] - \mathbb{E}[X]\mathbb{E}[Y]$$
+                </li>
+                <li style="color:var(--text-color);">
+                    Express \(\mathbb{E}[XY]\) using the joint probability density function \(f_{X,Y}(x, y)\):
+                    $$\mathbb{E}[XY] = \int_{-\infty}^{\infty} \int_{-\infty}^{\infty} x \, y \, f_{X,Y}(x, y)\, dx\, dy$$
+                </li>
+                <li style="color:var(--text-color);">
+                    Because \(X\) and \(Y\) are statistically independent, their joint density factors into the product of marginal densities:
+                    $$f_{X,Y}(x, y) = f_X(x)\, f_Y(y)$$
+                </li>
+                <li style="color:var(--text-color);">
+                    Substitute \(f_{X,Y}(x, y) = f_X(x) f_Y(y)\) into the double integral and factor the integrals:
+                    $$\mathbb{E}[XY] = \int_{-\infty}^{\infty} \int_{-\infty}^{\infty} x \, y \, f_X(x)\, f_Y(y)\, dx\, dy = \left(\int_{-\infty}^{\infty} x\, f_X(x)\, dx\right)\left(\int_{-\infty}^{\infty} y\, f_Y(y)\, dy\right) = \mathbb{E}[X]\,\mathbb{E}[Y]$$
+                </li>
+                <li style="color:var(--text-color);">
+                    Substitute \(\mathbb{E}[XY] = \mathbb{E}[X]\mathbb{E}[Y]\) back into Step 1:
+                    $$\text{Cov}(X, Y) = \mathbb{E}[X]\mathbb{E}[Y] - \mathbb{E}[X]\mathbb{E}[Y] = 0$$
+                </li>
+                <li style="color:var(--text-color);">
+                    Assuming non-zero standard deviations (\(\sigma_X, \sigma_Y > 0\)), the correlation coefficient is:
+                    $$r = \frac{\text{Cov}(X, Y)}{\sigma_X \sigma_Y} = \frac{0}{\sigma_X \sigma_Y} = 0 \qquad \blacksquare$$
+                </li>
+            </ol>
+        </div>
+
+        <p><strong>Remark on the Converse:</strong> Uncorrelation (\(r = 0\)) <em>does not</em> imply independence in general. If \(X \sim \text{Uniform}(-1, 1)\) and \(Y = X^2\), then \(\mathbb{E}[X] = 0\) and \(\mathbb{E}[XY] = \mathbb{E}[X^3] = 0\), giving \(\text{Cov}(X, Y) = 0\) and \(r = 0\), even though \(Y\) is strictly determined by \(X\).</p>
+    </div>
+</div>
+
+<script>
+    const regPresets = {
+        pos: "1, 2.2\n2, 3.8\n3, 6.1\n4, 7.9\n5, 10.2\n6, 11.8\n7, 14.1",
+        neg: "1, 14.0\n2, 11.8\n3, 10.1\n4, 7.8\n5, 6.2\n6, 3.9\n7, 2.1",
+        weak: "1, 5.2\n2, 4.1\n3, 7.8\n4, 5.5\n5, 8.9\n6, 6.0\n7, 7.4"
+    };
+
+    function loadPreset(type) {
+        document.getElementById('dataInput').value = regPresets[type];
+        computeRegression();
+    }
+
+    function parsePairs(text) {
+        const lines = text.trim().split(/\r?\n/);
+        const pts = [];
+        for (const line of lines) {
+            const parts = line.split(/[,;\s\t]+/).map(Number).filter(v => !Number.isNaN(v));
+            if (parts.length >= 2) {
+                pts.push({ x: parts[0], y: parts[1] });
+            }
+        }
+        return pts;
+    }
+
+    function computeRegression() {
+        const pts = parsePairs(document.getElementById('dataInput').value);
+        if (pts.length < 2) return;
+
+        const n = pts.length;
+        const meanX = pts.reduce((s, p) => s + p.x, 0) / n;
+        const meanY = pts.reduce((s, p) => s + p.y, 0) / n;
+
+        let sxx = 0, syy = 0, sxy = 0;
+        for (const p of pts) {
+            const dx = p.x - meanX;
+            const dy = p.y - meanY;
+            sxx += dx * dx;
+            syy += dy * dy;
+            sxy += dx * dy;
+        }
+
+        if (sxx === 0 || syy === 0) return;
+
+        // Y on X: y_hat = a_YX + b_YX * x
+        const bYX = sxy / sxx;
+        const aYX = meanY - bYX * meanX;
+
+        // X on Y: x_hat = a_XY + b_XY * y
+        const bXY = sxy / syy;
+        const aXY = meanX - bXY * meanY;
+
+        const r = sxy / Math.sqrt(sxx * syy);
+        const geomMeanSlope = Math.sign(bYX || 1) * Math.sqrt(Math.max(0, bYX * bXY));
+        const discrepancy = Math.abs(r - geomMeanSlope);
+
+        document.getElementById('regStatsGrid').innerHTML = `
+            <div class="stat-card">
+                <div class="stat-label">Pearson Correlation (r)</div>
+                <div class="stat-value">${r.toFixed(6)}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Slope b<sub>YX</sub> (Y on X)</div>
+                <div class="stat-value" style="color:#38bdf8;">${bYX.toFixed(6)}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Slope b<sub>XY</sub> (X on Y)</div>
+                <div class="stat-value" style="color:#f59e0b;">${bXY.toFixed(6)}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">sign(b<sub>YX</sub>)·&radic;(b<sub>YX</sub>·b<sub>XY</sub>)</div>
+                <div class="stat-value" style="color:#10b981;">${geomMeanSlope.toFixed(6)}</div>
+            </div>
+        `;
+
+        const signYX = aYX >= 0 ? '+' : '-';
+        const signXY = aXY >= 0 ? '+' : '-';
+
+        document.getElementById('regEquationsBox').innerHTML = `
+            <strong>Fitted OLS Equations &amp; Verification:</strong><br>
+            • Regression of <strong>Y on X</strong>: &nbsp;<code>&ycirc; = ${aYX.toFixed(4)} ${signYX} ${Math.abs(bYX).toFixed(4)} · x</code><br>
+            • Regression of <strong>X on Y</strong>: &nbsp;<code>x&#770; = ${aXY.toFixed(4)} ${signXY} ${Math.abs(bXY).toFixed(4)} · y</code><br>
+            • Geometric Mean Check: &nbsp;<code>|r - sign(b_YX)·&radic;(b_YX·b_XY)| = ${discrepancy.toExponential(2)}</code> (identical up to floating-point precision)
+        `;
+
+        drawRegressionPlot(pts, meanX, meanY, aYX, bYX, aXY, bXY);
+    }
+
+    function drawRegressionPlot(pts, meanX, meanY, aYX, bYX, aXY, bXY) {
+        const canvas = document.getElementById('regCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        const padL = 55, padR = 30, padT = 25, padB = 40;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        ctx.clearRect(0, 0, W, H);
+
+        let minX = Math.min(...pts.map(p => p.x));
+        let maxX = Math.max(...pts.map(p => p.x));
+        let minY = Math.min(...pts.map(p => p.y));
+        let maxY = Math.max(...pts.map(p => p.y));
+
+        const spanX = (maxX - minX) || 1;
+        const spanY = (maxY - minY) || 1;
+        minX -= spanX * 0.12;
+        maxX += spanX * 0.12;
+        minY -= spanY * 0.12;
+        maxY += spanY * 0.12;
+
+        const toCanvasX = x => padL + ((x - minX) / (maxX - minX)) * plotW;
+        const toCanvasY = y => (H - padB) - ((y - minY) / (maxY - minY)) * plotH;
+
+        // Grid & axes
+        ctx.strokeStyle = '#1f2937';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 5; i++) {
+            const gx = padL + (i / 5) * plotW;
+            const gy = padT + (i / 5) * plotH;
+
+            ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, H - padB); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+
+            const xTick = minX + (i / 5) * (maxX - minX);
+            const yTick = maxY - (i / 5) * (maxY - minY);
+            ctx.fillStyle = '#9ca3af';
+            ctx.font = '11px Inter, sans-serif';
+            ctx.fillText(xTick.toFixed(1), gx - 12, H - 18);
+            ctx.fillText(yTick.toFixed(1), 12, gy + 4);
+        }
+
+        // Line 1: Y on X -> y = aYX + bYX * x
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(toCanvasX(minX), toCanvasY(aYX + bYX * minX));
+        ctx.lineTo(toCanvasX(maxX), toCanvasY(aYX + bYX * maxX));
+        ctx.stroke();
+
+        // Line 2: X on Y -> x = aXY + bXY * y => y = (x - aXY) / bXY (when |bXY| > 1e-9)
+        if (Math.abs(bXY) > 1e-9) {
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2.4;
+            ctx.setLineDash([7, 4]);
+            ctx.beginPath();
+            const yAtMinX = (minX - aXY) / bXY;
+            const yAtMaxX = (maxX - aXY) / bXY;
+            ctx.moveTo(toCanvasX(minX), toCanvasY(yAtMinX));
+            ctx.lineTo(toCanvasX(maxX), toCanvasY(yAtMaxX));
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        // Scatter points
+        for (const p of pts) {
+            ctx.fillStyle = '#f3f4f6';
+            ctx.beginPath();
+            ctx.arc(toCanvasX(p.x), toCanvasY(p.y), 5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Centroid (meanX, meanY)
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.arc(toCanvasX(meanX), toCanvasY(meanY), 7, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    window.onload = () => {
+        computeRegression();
+    };
+</script>
+
+</body>
+</html>
