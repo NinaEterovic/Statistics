@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HMWK 10 — Diffusions, Multinomial Limit & Probability Bounds</title>
+    <!-- MathJax for mathematical formulas -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #111827;
+            --accent-color: #38bdf8;
+            --text-color: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --border-color: #1f2937;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --purple-color: #a855f7;
+            --highlight-bg: rgba(56, 189, 248, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.75;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 25px;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 32px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        h2 {
+            color: var(--accent-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            font-size: 1.45rem;
+            margin-top: 0;
+        }
+
+        h3 {
+            color: #7dd3fc;
+            font-size: 1.15rem;
+            margin-top: 26px;
+            margin-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+            font-size: 0.92rem;
+        }
+
+        th, td {
+            padding: 13px 14px;
+            text-align: left;
+            border: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+
+        th {
+            background-color: var(--highlight-bg);
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .formula-box {
+            background: rgba(3, 7, 18, 0.8);
+            border-left: 4px solid var(--accent-color);
+            padding: 16px 20px;
+            margin: 18px 0;
+            border-radius: 0 8px 8px 0;
+            overflow-x: auto;
+            font-size: 0.96rem;
+        }
+
+        .proof-box {
+            background: rgba(16, 185, 129, 0.06);
+            border-left: 4px solid var(--success-color);
+            padding: 18px 22px;
+            margin: 18px 0;
+            border-radius: 0 8px 8px 0;
+            overflow-x: auto;
+        }
+
+        .interactive-box {
+            background: #030712;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 22px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            margin-bottom: 16px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        label {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        select, input[type="number"], .anim-btn {
+            background-color: #1e293b;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            outline: none;
+        }
+
+        .anim-btn {
+            background-color: var(--accent-color);
+            color: #030712;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            padding: 10px 18px;
+            transition: opacity 0.2s;
+        }
+
+        .anim-btn.secondary {
+            background-color: #1e293b;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .anim-btn:hover { opacity: 0.9; }
+
+        .dual-canvas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        canvas {
+            background: #030712;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .legend {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .stat-card {
+            background: #111827;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-top: 5px;
+        }
+
+        ul { padding-left: 22px; }
+        li { margin-bottom: 10px; color: var(--text-secondary); }
+        li strong { color: var(--text-color); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="index.html" class="back-link">← Back to Portfolio Menu</a>
+
+    <header>
+        <h1>HMWK 10 — Diffusions, Multinomial Limit & Probability Bounds</h1>
+        <p style="color: var(--text-secondary);">Geometric Brownian Motion vs. Ornstein–Uhlenbeck, Rare-Event Poisson Limit & Markov/Chebyshev Proofs</p>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- EXERCISE 1: GBM VS ORNSTEIN-UHLENBECK TRAJECTORIES        -->
+    <!-- ========================================================= -->
+    <div class="card">
+        <h2>Exercise 1 — Geometric Brownian Motion vs. Ornstein–Uhlenbeck</h2>
+        <p>Both stochastic differential equations (SDEs) are driven by standard Brownian motion \(W_t\) with independent normal increments \(\Delta W_t \sim \mathcal{N}(0, \Delta t)\), but they model fundamentally different dynamics: multiplicative growth vs. mean reversion.</p>
+
+        <h3>1.1 Exact Solutions & Discrete Grid Transitions</h3>
+        <div class="formula-box">
+            <strong>1. Geometric Brownian Motion (GBM) — Multiplicative Dynamics:</strong><br>
+            $$dS_t = \mu S_t\, dt + \sigma_G S_t\, dW_t$$
+            Applying Itô's lemma to \(\ln S_t\) gives \(d(\ln S_t) = \left(\mu - \frac{1}{2}\sigma_G^2\right)dt + \sigma_G dW_t\). Integrating and exponentiating gives the exact solution and exact transition over step \(h\):
+            $$S_t = S_0 \exp\!\left[\left(\mu - \frac{1}{2}\sigma_G^2\right)t + \sigma_G W_t\right], \qquad S_{t+h} = S_t \exp\!\left[\left(\mu - \frac{1}{2}\sigma_G^2\right)h + \sigma_G\sqrt{h}\, Z\right], \quad Z \sim \mathcal{N}(0,1)$$
+            <br>
+            <strong>2. Ornstein–Uhlenbeck (OU) Process — Mean-Reverting Dynamics:</strong><br>
+            $$dX_t = \theta(m - X_t)\, dt + \sigma_O\, dW_t, \qquad \theta > 0$$
+            Multiplying by the integrating factor \(e^{\theta t}\) gives the exact solution and exact step-\(h\) transition:
+            $$X_t = m + (X_0 - m)e^{-\theta t} + \sigma_O \int_0^t e^{-\theta(t-s)}\, dW_s, \qquad X_{t+h} = m + (X_t - m)e^{-\theta h} + \sigma_O\sqrt{\frac{1 - e^{-2\theta h}}{2\theta}}\, Z$$
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Feature</th>
+                    <th>Geometric Brownian Motion (GBM)</th>
+                    <th>Ornstein–Uhlenbeck (OU)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Support & Sign</strong></td>
+                    <td>Strictly positive for \(S_0 > 0\) (\(S_t > 0\) a.s.); lognormal distribution.</td>
+                    <td>Can take any real value \((-\infty, +\infty)\), including crossing zero; Gaussian distribution.</td>
+                </tr>
+                <tr>
+                    <td><strong>Long-Run Behavior</strong></td>
+                    <td>No mean reversion; grows or decays exponentially with variance growing in \(t\).</td>
+                    <td>Pulls back toward long-run mean \(m\) at rate \(\theta > 0\); stationary variance converges to \(\frac{\sigma_O^2}{2\theta}\).</td>
+                </tr>
+                <tr>
+                    <td><strong>Noise Structure</strong></td>
+                    <td>Multiplicative (\(\sigma_G S_t\, dW_t\)): fluctuation size scales with current level \(S_t\).</td>
+                    <td>Additive (\(\sigma_O\, dW_t\)): constant diffusion volatility independent of current level \(X_t\).</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>1.2 Interactive Trajectory Comparison (Exact Grid Transitions)</h3>
+        <p>Using exact step transitions (avoiding Euler discretization bias at grid points), we simulate independent sample paths and compare empirical ensemble means against theoretical expectations \(\mathbb{E}[S_t] = S_0 e^{\mu t}\) and \(\mathbb{E}[X_t] = m + (X_0 - m)e^{-\theta t}\).</p>
+
+        <div class="interactive-box">
+            <div class="controls">
+                <div class="control-group">
+                    <label for="diffHorizon">Horizon \(T\):</label>
+                    <input type="number" id="diffHorizon" value="2.0" min="0.2" max="10" step="0.2">
+                </div>
+                <div class="control-group">
+                    <label for="diffSteps">Grid Steps:</label>
+                    <select id="diffSteps">
+                        <option value="100">100</option>
+                        <option value="250" selected>250</option>
+                        <option value="500">500</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="diffPaths">Paths:</label>
+                    <select id="diffPaths">
+                        <option value="10">10</option>
+                        <option value="30" selected>30</option>
+                        <option value="80">80</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="gbmMu">GBM Drift \(\mu\):</label>
+                    <input type="number" id="gbmMu" value="0.4" step="0.1">
+                </div>
+                <div class="control-group">
+                    <label for="gbmSigma">GBM Vol \(\sigma_G\):</label>
+                    <input type="number" id="gbmSigma" value="0.35" min="0.05" max="2" step="0.05">
+                </div>
+                <div class="control-group">
+                    <label for="ouMean">OU Mean \(m\):</label>
+                    <input type="number" id="ouMean" value="5.0" step="0.5">
+                </div>
+                <div class="control-group">
+                    <label for="ouTheta">OU Speed \(\theta\):</label>
+                    <input type="number" id="ouTheta" value="2.5" min="0.1" max="15" step="0.5">
+                </div>
+                <div class="control-group">
+                    <label for="ouSigma">OU Noise \(\sigma_O\):</label>
+                    <input type="number" id="ouSigma" value="1.5" min="0.1" max="10" step="0.2">
+                </div>
+                <button class="anim-btn" onclick="simulateDiffusions()">Simulate Both 🔄</button>
+            </div>
+
+            <div class="dual-canvas">
+                <div>
+                    <canvas id="gbmCanvas" width="460" height="290"></canvas>
+                    <div class="legend">
+                        <div class="legend-item"><span class="dot" style="background:#38bdf8;"></span> Sample Paths \(S_t\)</div>
+                        <div class="legend-item"><span class="dot" style="background:#10b981;"></span> Empirical Mean</div>
+                        <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span> Theoretical \(S_0 e^{\mu t}\)</div>
+                    </div>
+                </div>
+                <div>
+                    <canvas id="ouCanvas" width="460" height="290"></canvas>
+                    <div class="legend">
+                        <div class="legend-item"><span class="dot" style="background:#a855f7;"></span> Sample Paths \(X_t\)</div>
+                        <div class="legend-item"><span class="dot" style="background:#10b981;"></span> Empirical Mean</div>
+                        <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span> Theoretical \(\mathbb{E}[X_t]\)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- EXERCISE 2: MULTINOMIAL -> POISSON LIMITING DISTRIBUTION  -->
+    <!-- ========================================================= -->
+    <div class="card">
+        <h2>Exercise 2 — Poisson as the Limiting Distribution of the Multinomial</h2>
+        <p>Consider \(n\) independent trials with categorical probabilities \((p_{1,n}, p_{2,n}, \dots, p_{r,n})\) such that for fixed rare-event parameters \(\lambda_1, \lambda_2 > 0\), we set \(p_{1,n} = \frac{\lambda_1}{n}\) and \(p_{2,n} = \frac{\lambda_2}{n}\) (for \(n > \lambda_1 + \lambda_2\)). Note that it is <strong>not</strong> the entire multinomial vector that becomes a single Poisson variable; rather, each rare-category count has a Poisson marginal limit, and distinct rare counts become <strong>asymptotically independent</strong>.</p>
+
+        <div class="proof-box">
+            <strong>Proof (Marginal & Joint Rare-Event Poisson Limit as \(n \to \infty\) with \(\lambda_A, \lambda_B\) Fixed):</strong>
+            <ol style="margin-top:8px; padding-left:20px; color:var(--text-color);">
+                <li style="color:var(--text-color);">
+                    <strong>Marginal Count \(K_A \sim \text{Binomial}(n, \lambda_A / n)\):</strong> For any fixed integer \(k \ge 0\):
+                    $$P(K_A = k) = \binom{n}{k}\left(\frac{\lambda_A}{n}\right)^k\left(1 - \frac{\lambda_A}{n}\right)^{n-k} = \frac{n(n-1)\cdots(n-k+1)}{n^k} \cdot \frac{\lambda_A^k}{k!} \cdot \left(1 - \frac{\lambda_A}{n}\right)^n \left(1 - \frac{\lambda_A}{n}\right)^{-k}$$
+                    As \(n \to \infty\): \(\frac{n(n-1)\cdots(n-k+1)}{n^k} \to 1\), \(\left(1 - \frac{\lambda_A}{n}\right)^n \to e^{-\lambda_A}\), and \(\left(1 - \frac{\lambda_A}{n}\right)^{-k} \to 1\). Therefore:
+                    $$\lim_{n \to \infty} P(K_A = k) = \frac{\lambda_A^k e^{-\lambda_A}}{k!}, \qquad K_A \xrightarrow{d} \text{Poisson}(\lambda_A)$$
+                </li>
+                <li style="color:var(--text-color);">
+                    <strong>Joint Limit & Asymptotic Independence of Two Rare Counts \((K_A, K_B)\):</strong> Fix integers \(a, b \ge 0\) and let \(p_{\text{other}} = 1 - \frac{\lambda_A + \lambda_B}{n}\). The exact multinomial probability is:
+                    $$P(K_A = a, K_B = b) = \frac{n!}{a!\, b!\, (n - a - b)!}\left(\frac{\lambda_A}{n}\right)^a\left(\frac{\lambda_B}{n}\right)^b\left(1 - \frac{\lambda_A + \lambda_B}{n}\right)^{n-a-b}$$
+                    Since \(\frac{n!}{(n - a - b)! n^{a+b}} \to 1\) and \(\left(1 - \frac{\lambda_A + \lambda_B}{n}\right)^{n-a-b} \to e^{-(\lambda_A + \lambda_B)}\), taking \(n \to \infty\) yields:
+                    $$\lim_{n \to \infty} P(K_A = a, K_B = b) = \left(\frac{\lambda_A^a e^{-\lambda_A}}{a!}\right)\left(\frac{\lambda_B^b e^{-\lambda_B}}{b!}\right)$$
+                    Thus \(K_A\) and \(K_B\) converge jointly to <strong>independent</strong> \(\text{Poisson}(\lambda_A)\) and \(\text{Poisson}(\lambda_B)\) variables. Notice that for finite \(n\), \(\text{Cov}(K_A, K_B) = -n \cdot \frac{\lambda_A}{n}\cdot \frac{\lambda_B}{n} = -\frac{\lambda_A \lambda_B}{n} \to 0\). \(\blacksquare\)
+                </li>
+            </ol>
+        </div>
+
+        <div class="interactive-box">
+            <h3>Interactive Rare-Event Limit: Binomial Marginal vs. Poisson(\(\lambda\))</h3>
+            <div class="controls">
+                <div class="control-group">
+                    <label for="multiN">Number of Trials (\(n\)):</label>
+                    <input type="number" id="multiN" value="25" min="5" max="2000" step="5" onchange="updateMultinomialLimit()">
+                </div>
+                <div class="control-group">
+                    <label for="multiLambdaA">Fixed Mean \(\lambda_A\):</label>
+                    <input type="number" id="multiLambdaA" value="3.0" min="0.2" max="15" step="0.5" onchange="updateMultinomialLimit()">
+                </div>
+                <div class="control-group">
+                    <label for="multiLambdaB">Fixed Mean \(\lambda_B\):</label>
+                    <input type="number" id="multiLambdaB" value="1.5" min="0.2" max="15" step="0.5" onchange="updateMultinomialLimit()">
+                </div>
+                <button class="anim-btn" onclick="updateMultinomialLimit()">Compare Distributions 📊</button>
+                <button class="anim-btn secondary" onclick="bumpN()">Increase \(n \times 4\)</button>
+            </div>
+
+            <div class="stats-grid" id="multiStatsGrid"></div>
+            <canvas id="multiCanvas" width="900" height="290"></canvas>
+            <div class="legend">
+                <div class="legend-item"><span class="dot" style="background:#38bdf8;"></span> Exact \(\text{Binomial}(n, \lambda_A / n)\) PMF</div>
+                <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span> Limiting \(\text{Poisson}(\lambda_A)\) PMF</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- EXERCISE 3: PROOFS OF MARKOV'S & CHEBYSHEV'S INEQUALITIES  -->
+    <!-- ========================================================= -->
+    <div class="card">
+        <h2>Exercise 3 — Proofs of Markov's & Chebyshev's Inequalities</h2>
+
+        <h3>3.1 Markov's Inequality (Discrete, Continuous & Indicator Proof)</h3>
+        <p><strong>Theorem (Markov):</strong> Let \(X\) be a nonnegative random variable (\(X \ge 0\)) with finite expectation \(\mathbb{E}[X] < \infty\). Then for any constant \(a > 0\):</p>
+        <div class="formula-box">
+            $$P(X \ge a) \le \frac{\mathbb{E}[X]}{a}$$
+        </div>
+
+        <div class="proof-box">
+            <strong>Proof:</strong>
+            <ol style="margin-top:8px; padding-left:20px; color:var(--text-color);">
+                <li style="color:var(--text-color);">
+                    Define the indicator random variable \(\mathbf{1}_{\{X \ge a\}}\), which equals \(1\) if \(X \ge a\) and \(0\) if \(X < a\). Since \(X \ge 0\) and \(a > 0\), we have the pointwise inequality for every outcome \(\omega\):
+                    $$X(\omega) \ge a \cdot \mathbf{1}_{\{X \ge a\}}(\omega)$$
+                    (If \(X(\omega) < a\), the right-hand side is \(0 \le X(\omega)\); if \(X(\omega) \ge a\), the right-hand side is \(a \le X(\omega)\).)
+                </li>
+                <li style="color:var(--text-color);">
+                    By monotonicity and linearity of expectation, and using \(\mathbb{E}[\mathbf{1}_{\{X \ge a\}}] = P(X \ge a)\):
+                    $$\mathbb{E}[X] \ge \mathbb{E}\big[a \cdot \mathbf{1}_{\{X \ge a\}}\big] = a \cdot \mathbb{E}\big[\mathbf{1}_{\{X \ge a\}}\big] = a \cdot P(X \ge a)$$
+                </li>
+                <li style="color:var(--text-color);">
+                    Dividing both sides by \(a > 0\) gives \(P(X \ge a) \le \frac{\mathbb{E}[X]}{a}\).
+                </li>
+                <li style="color:var(--text-color);">
+                    <strong>Continuous Distribution Extension:</strong> If \(X \ge 0\) has probability density function \(f_X(x)\) supported on \([0, \infty)\), then since \(f_X(x) \ge 0\) and \(x \ge a\) on \([a, \infty)\):
+                    $$\mathbb{E}[X] = \int_0^\infty x\, f_X(x)\, dx = \int_0^a x\, f_X(x)\, dx + \int_a^\infty x\, f_X(x)\, dx \ge \int_a^\infty a\, f_X(x)\, dx = a \int_a^\infty f_X(x)\, dx = a\, P(X \ge a)$$
+                    Dividing by \(a > 0\) again yields \(P(X \ge a) \le \frac{\mathbb{E}[X]}{a}\). \(\blacksquare\)
+                </li>
+            </ol>
+        </div>
+
+        <h3>3.2 Chebyshev's Inequality</h3>
+        <p><strong>Theorem (Chebyshev):</strong> Let \(X\) be any random variable (discrete or continuous) with finite mean \(\mu = \mathbb{E}[X]\) and finite variance \(\sigma^2 = \text{Var}(X) < \infty\). Then for any \(k > 0\) (equivalently for any \(\varepsilon = k\sigma > 0\)):</p>
+        <div class="formula-box">
+            $$P\big(|X - \mu| \ge k\sigma\big) \le \frac{1}{k^2}, \qquad \text{or equivalently} \qquad P\big(|X - \mu| \ge \varepsilon\big) \le \frac{\sigma^2}{\varepsilon^2}$$
+        </div>
+
+        <div class="proof-box">
+            <strong>Proof:</strong>
+            <ol style="margin-top:8px; padding-left:20px; color:var(--text-color);">
+                <li style="color:var(--text-color);">
+                    Notice that the event \(\{|X - \mu| \ge k\sigma\}\) is identical to the event \(\{(X - \mu)^2 \ge k^2\sigma^2\}\) since both sides are nonnegative.
+                </li>
+                <li style="color:var(--text-color);">
+                    Define the nonnegative random variable \(Y = (X - \mu)^2 \ge 0\), which has expectation \(\mathbb{E}[Y] = \mathbb{E}[(X - \mu)^2] = \sigma^2\).
+                </li>
+                <li style="color:var(--text-color);">
+                    Applying Markov's inequality to \(Y \ge 0\) with threshold \(a = k^2\sigma^2 > 0\) (assuming \(\sigma > 0\)):
+                    $$P\big(|X - \mu| \ge k\sigma\big) = P\big((X - \mu)^2 \ge k^2\sigma^2\big) \le \frac{\mathbb{E}[(X - \mu)^2]}{k^2\sigma^2} = \frac{\sigma^2}{k^2\sigma^2} = \frac{1}{k^2}$$
+                    This holds identically for both discrete and continuous distributions because Markov's inequality holds across all probability measures. \(\blacksquare\)
+                </li>
+            </ol>
+        </div>
+
+        <div class="interactive-box">
+            <h3>Interactive Bound Checker: Exact Tail vs. Markov & Chebyshev Bounds</h3>
+            <div class="controls">
+                <div class="control-group">
+                    <label for="markovA">Markov \(a\) for \(X \sim \text{Exp}(1)\):</label>
+                    <input type="number" id="markovA" value="2.5" min="0.2" max="10" step="0.5" onchange="evaluateBounds()">
+                </div>
+                <div class="control-group">
+                    <label for="chebK">Chebyshev \(k\) (\(\sigma\) units, \(Z \sim \mathcal{N}(0,1)\)):</label>
+                    <input type="number" id="chebK" value="2.0" min="0.5" max="6" step="0.5" onchange="evaluateBounds()">
+                </div>
+                <button class="anim-btn" onclick="evaluateBounds()">Evaluate Bounds 📏</button>
+            </div>
+            <div class="formula-box" id="boundsOutput"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // =========================================================
+    // EXERCISE 1: GBM & OU EXACT SIMULATION
+    // =========================================================
+    function randn() {
+        let u = 0, v = 0;
+        while (u === 0) u = Math.random();
+        while (v === 0) v = Math.random();
+        return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    function simulateDiffusions() {
+        const T = Math.max(0.1, parseFloat(document.getElementById('diffHorizon').value) || 2.0);
+        const steps = parseInt(document.getElementById('diffSteps').value) || 250;
+        const numPaths = parseInt(document.getElementById('diffPaths').value) || 30;
+        const h = T / steps;
+
+        const mu = parseFloat(document.getElementById('gbmMu').value) || 0;
+        const sigG = Math.max(0.01, parseFloat(document.getElementById('gbmSigma').value) || 0.35);
+        const S0 = 1.0;
+
+        const mOU = parseFloat(document.getElementById('ouMean').value) || 5.0;
+        const theta = Math.max(0.05, parseFloat(document.getElementById('ouTheta').value) || 2.5);
+        const sigO = Math.max(0.01, parseFloat(document.getElementById('ouSigma').value) || 1.5);
+        const X0 = 1.0;
+
+        // GBM paths
+        const gbmPaths = [];
+        const gbmEmpMean = new Array(steps + 1).fill(0);
+        for (let p = 0; p < numPaths; p++) {
+            let s = S0;
+            const path = [s];
+            gbmEmpMean[0] += s;
+            for (let i = 1; i <= steps; i++) {
+                s = s * Math.exp((mu - 0.5 * sigG * sigG) * h + sigG * Math.sqrt(h) * randn());
+                path.push(s);
+                gbmEmpMean[i] += s;
+            }
+            gbmPaths.push(path);
+        }
+        for (let i = 0; i <= steps; i++) gbmEmpMean[i] /= numPaths;
+        const gbmTheoMean = Array.from({ length: steps + 1 }, (_, i) => S0 * Math.exp(mu * (i * h)));
+
+        // OU paths (exact step transition)
+        const ouPaths = [];
+        const ouEmpMean = new Array(steps + 1).fill(0);
+        const expNegThetaH = Math.exp(-theta * h);
+        const ouStepSD = sigO * Math.sqrt((1 - Math.exp(-2 * theta * h)) / (2 * theta));
+
+        for (let p = 0; p < numPaths; p++) {
+            let x = X0;
+            const path = [x];
+            ouEmpMean[0] += x;
+            for (let i = 1; i <= steps; i++) {
+                x = mOU + (x - mOU) * expNegThetaH + ouStepSD * randn();
+                path.push(x);
+                ouEmpMean[i] += x;
+            }
+            ouPaths.push(path);
+        }
+        for (let i = 0; i <= steps; i++) ouEmpMean[i] /= numPaths;
+        const ouTheoMean = Array.from({ length: steps + 1 }, (_, i) => {
+            const t = i * h;
+            return mOU + (X0 - mOU) * Math.exp(-theta * t);
+        });
+
+        drawProcessCanvas('gbmCanvas', gbmPaths, gbmEmpMean, gbmTheoMean, T, '#38bdf8', 'GBM S_t (Multiplicative)');
+        drawProcessCanvas('ouCanvas', ouPaths, ouEmpMean, ouTheoMean, T, '#a855f7', 'OU X_t (Mean-Reverting)');
+    }
+
+    function drawProcessCanvas(canvasId, paths, empMean, theoMean, T, pathColor, title) {
+        const canvas = document.getElementById(canvasId);
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        const padL = 48, padR = 18, padT = 30, padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        ctx.clearRect(0, 0, W, H);
+
+        let allVals = [...empMean, ...theoMean];
+        for (const p of paths) {
+            for (let i = 0; i < p.length; i++) allVals.push(p[i]);
+        }
+        let minY = Math.min(...allVals);
+        let maxY = Math.max(...allVals);
+        if (maxY === minY) maxY = minY + 1;
+        const padY = (maxY - minY) * 0.08;
+        minY -= padY;
+        maxY += padY;
+
+        const toX = idx => padL + (idx / (paths[0].length - 1)) * plotW;
+        const toY = val => (H - padB) - ((val - minY) / (maxY - minY)) * plotH;
+
+        ctx.strokeStyle = '#1f2937';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(padL, H - padB);
+        ctx.lineTo(W - padR, H - padB);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f3f4f6';
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillText(title, padL, 18);
+
+        ctx.fillStyle = '#9ca3af';
+        ctx.font = '11px Inter, sans-serif';
+        ctx.fillText(maxY.toFixed(1), 8, padT + 6);
+        ctx.fillText(minY.toFixed(1), 8, H - padB);
+        ctx.fillText(`t = ${T.toFixed(1)}`, W - padR - 30, H - 10);
+
+        // Sample paths
+        for (const p of paths) {
+            ctx.strokeStyle = pathColor + '44';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            for (let i = 0; i < p.length; i++) {
+                const x = toX(i), y = toY(p[i]);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        // Theoretical mean (amber dashed)
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let i = 0; i < theoMean.length; i++) {
+            const x = toX(i), y = toY(theoMean[i]);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Empirical mean (green solid)
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i < empMean.length; i++) {
+            const x = toX(i), y = toY(empMean[i]);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+    }
+
+    // =========================================================
+    // EXERCISE 2: MULTINOMIAL -> POISSON LIMIT
+    // =========================================================
+    function logComb(n, k) {
+        if (k < 0 || k > n) return -Infinity;
+        if (k === 0 || k === n) return 0;
+        let res = 0;
+        for (let i = 1; i <= k; i++) {
+            res += Math.log(n - k + i) - Math.log(i);
+        }
+        return res;
+    }
+
+    function binomPMF(k, n, p) {
+        if (k < 0 || k > n) return 0;
+        if (p <= 0) return k === 0 ? 1 : 0;
+        if (p >= 1) return k === n ? 1 : 0;
+        const logP = logComb(n, k) + k * Math.log(p) + (n - k) * Math.log(1 - p);
+        return Math.exp(logP);
+    }
+
+    function poissonPMF(k, lambda) {
+        if (k < 0) return 0;
+        let logP = -lambda + k * Math.log(lambda);
+        for (let i = 2; i <= k; i++) logP -= Math.log(i);
+        return Math.exp(logP);
+    }
+
+    function bumpN() {
+        const input = document.getElementById('multiN');
+        const nextN = Math.min(2000, (parseInt(input.value) || 25) * 4);
+        input.value = nextN;
+        updateMultinomialLimit();
+    }
+
+    function updateMultinomialLimit() {
+        const n = Math.max(5, parseInt(document.getElementById('multiN').value) || 25);
+        const lamA = Math.max(0.1, parseFloat(document.getElementById('multiLambdaA').value) || 3.0);
+        const lamB = Math.max(0.1, parseFloat(document.getElementById('multiLambdaB').value) || 1.5);
+
+        const pA = Math.min(0.999, lamA / n);
+        const maxK = Math.max(15, Math.ceil(lamA + 5 * Math.sqrt(lamA) + 4));
+
+        const binProbs = [];
+        const poisProbs = [];
+        let tvDistance = 0;
+
+        for (let k = 0; k <= maxK; k++) {
+            const pb = binomPMF(k, n, pA);
+            const pp = poissonPMF(k, lamA);
+            binProbs.push(pb);
+            poisProbs.push(pp);
+            tvDistance += 0.5 * Math.abs(pb - pp);
+        }
+        // Approximate remaining Poisson tail beyond maxK
+        let tailPois = 0;
+        for (let k = maxK + 1; k <= maxK + 40; k++) tailPois += poissonPMF(k, lamA);
+        tvDistance += 0.5 * tailPois;
+
+        const covAB = -(lamA * lamB) / n;
+
+        document.getElementById('multiStatsGrid').innerHTML = `
+            <div class="stat-card">
+                <div class="stat-label">Rare Prob \(p_A = \lambda_A / n\)</div>
+                <div class="stat-value">${pA.toFixed(4)}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Variation Dist (TV)</div>
+                <div class="stat-value" style="color:#10b981;">${tvDistance.toFixed(5)}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Finite-\(n\) \(\text{Cov}(K_A, K_B)\)</div>
+                <div class="stat-value" style="color:#f59e0b;">${covAB.toFixed(5)}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Limit Regime</div>
+                <div class="stat-value" style="font-size:1rem;">\(n = ${n},\; \lambda_A = ${lamA}\)</div>
+            </div>
+        `;
+
+        const canvas = document.getElementById('multiCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        const padL = 48, padR = 20, padT = 26, padB = 34;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+
+        ctx.clearRect(0, 0, W, H);
+        const maxY = Math.max(...binProbs, ...poisProbs, 0.05) * 1.15;
+
+        ctx.strokeStyle = '#1f2937';
+        ctx.beginPath();
+        ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB);
+        ctx.stroke();
+
+        const stepW = plotW / (maxK + 1);
+        for (let k = 0; k <= maxK; k++) {
+            const xCenter = padL + (k + 0.5) * stepW;
+            const barW = Math.max(4, stepW * 0.45);
+            const bh = (binProbs[k] / maxY) * plotH;
+
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.fillRect(xCenter - barW / 2, (H - padB) - bh, barW, bh);
+            ctx.strokeRect(xCenter - barW / 2, (H - padB) - bh, barW, bh);
+
+            const py = (H - padB) - (poisProbs[k] / maxY) * plotH;
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(xCenter, py, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (k % 2 === 0 || maxK <= 16) {
+                ctx.fillStyle = '#9ca3af';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillText(k, xCenter - 4, H - 14);
+            }
+        }
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+            MathJax.typesetPromise();
+        }
+    }
+
+    // =========================================================
+    // EXERCISE 3: MARKOV & CHEBYSHEV BOUND CHECKER
+    // =========================================================
+    function normalSF(z) {
+        // Complementary error function approximation for standard normal upper tail P(Z >= z)
+        const absZ = Math.abs(z);
+        const t = 1.0 / (1.0 + 0.2316419 * absZ);
+        const d = 0.3989422804014327 * Math.exp(-0.5 * absZ * absZ);
+        const poly = t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+        const upper = d * poly;
+        return z >= 0 ? upper : 1.0 - upper;
+    }
+
+    function evaluateBounds() {
+        const a = Math.max(0.05, parseFloat(document.getElementById('markovA').value) || 2.5);
+        const k = Math.max(0.1, parseFloat(document.getElementById('chebK').value) || 2.0);
+
+        // Markov on X ~ Exp(1): E[X] = 1, exact P(X >= a) = exp(-a) for a > 0, bound = 1/a
+        const exactExpTail = Math.exp(-a);
+        const markovBound = Math.min(1.0, 1.0 / a);
+
+        // Chebyshev on Z ~ N(0,1): exact P(|Z| >= k) = 2 * P(Z >= k), bound = min(1, 1/k^2)
+        const exactNormTwoTail = 2.0 * normalSF(k);
+        const chebBound = Math.min(1.0, 1.0 / (k * k));
+
+        document.getElementById('boundsOutput').innerHTML = `
+            <strong>1. Markov Inequality on \(X \sim \text{Exp}(1)\) (threshold \(a = ${a}\)):</strong><br>
+            • Exact Tail \(P(X \ge ${a}) = e^{-${a}}\): <strong style="color:#10b981;">${exactExpTail.toFixed(6)}</strong><br>
+            • Markov Upper Bound \(\min(1, 1/a)\): <strong style="color:#f59e0b;">${markovBound.toFixed(6)}</strong><br><br>
+            <strong>2. Chebyshev Inequality on \(Z \sim \mathcal{N}(0, 1)\) (threshold \(k = ${k}\sigma\)):</strong><br>
+            • Exact Two-Sided Tail \(P(|Z| \ge ${k})\): <strong style="color:#10b981;">${exactNormTwoTail.toFixed(6)}</strong><br>
+            • Chebyshev Upper Bound \(\min(1, 1/k^2)\): <strong style="color:#38bdf8;">${chebBound.toFixed(6)}</strong>
+        `;
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+            MathJax.typesetPromise();
+        }
+    }
+
+    window.onload = () => {
+        simulateDiffusions();
+        updateMultinomialLimit();
+        evaluateBounds();
+    };
+</script>
+
+</body>
+</html>
